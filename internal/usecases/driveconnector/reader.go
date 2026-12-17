@@ -28,7 +28,12 @@ func FindEntities(filter *entity.DriveEntityFileInfo) ([]*drive.File, error) {
 	}
 
 	if filter.Fileid != "" {
-		if file, err := service.Files.Get(filter.Fileid).SupportsAllDrives(true).Do(); err == nil {
+		if file, err := service.Files.Get(filter.Fileid).SupportsAllDrives(true).
+			Fields("id, name, size, mimeType, parents, createdTime, modifiedTime, trashed").
+			Do(); err == nil {
+			if file.Trashed {
+				return []*drive.File{}, nil
+			}
 			return []*drive.File{file}, nil
 		} else {
 			return nil, err
@@ -64,7 +69,7 @@ func GetFolderByName(name string) (*drive.File, error) {
 	}
 
 	files, err := service.Files.List().
-		Q(fmt.Sprintf("mimeType = '%s' and name = '%s'", entity.MIME_TYPE_FOLDER, name)).
+		Q(fmt.Sprintf("mimeType = '%s' and name = '%s' and trashed = false", entity.MIME_TYPE_FOLDER, entity.EscapeDriveQueryValue(name))).
 		Do()
 
 	if err != nil {

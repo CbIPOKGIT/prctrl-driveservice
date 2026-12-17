@@ -34,7 +34,33 @@ func (ds *DriveService) Upload(ctx context.Context, req *driveservice.UploadRequ
 	}
 
 	file, err := driveconnector.UploadFile(req.Name, req.Content, options)
-	return dataconverter.DriveFileToInfo(file), err
+	if err != nil {
+		return nil, err
+	}
+
+	return dataconverter.DriveFileToInfo(file), nil
+}
+
+// Update - оновлення існуючого файлу на g-диску або створення нового, якщо файл не знайдено.
+//
+// Пошук здійснюється за id (якщо передано), або за name (та parent, якщо вказано).
+// Якщо батьківської папки не існує, вона буде автоматично створена.
+func (ds *DriveService) Update(ctx context.Context, req *driveservice.UploadRequest) (*driveservice.FileInfo, error) {
+	options := &driveconnector.UploadOptions{
+		Share:  req.Share,
+		FileID: req.Id,
+	}
+
+	if req.Parent != nil {
+		options.Parent = dataconverter.InfoFromRequest(req.Parent)
+	}
+
+	file, err := driveconnector.UpdateFile(req.Name, req.Content, options)
+	if err != nil {
+		return nil, err
+	}
+
+	return dataconverter.DriveFileToInfo(file), nil
 }
 
 // Download - завантаження файлу з g-диска.

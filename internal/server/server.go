@@ -25,7 +25,10 @@ func (ds *DriveService) Start() {
 	}
 
 	server := grpc.NewServer(
-		grpc.ChainUnaryInterceptor(middlewares.TokenMiddleware()),
+		grpc.ChainUnaryInterceptor(
+			middlewares.RecoveryMiddleware(),
+			middlewares.TokenMiddleware(),
+		),
 		grpc.MaxRecvMsgSize(1e8),
 		grpc.MaxSendMsgSize(1e8),
 	)

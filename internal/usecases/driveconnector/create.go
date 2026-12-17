@@ -6,16 +6,17 @@ import (
 
 	"github.com/CbIPOKGIT/prctrl-driveservice/internal/entity"
 	"google.golang.org/api/drive/v3"
-	"google.golang.org/api/googleapi"
 )
 
-// UploadOptions - додаткові параметри завантаження файлу.
+// UploadOptions - додаткові параметри завантаження/оновлення файлу.
 //
 // Parent - батьківська папка. Якщо пусто - файл завантажується в корінь.
 // Share - чи потрібно відкрити доступ до файлу.
+// FileID - опціональний ID існуючого файлу (для UpdateFile).
 type UploadOptions struct {
 	Parent *entity.DriveEntityFileInfo
 	Share  bool
+	FileID string
 }
 
 // UploadFile - завантажуємо файл на Google Drive.
@@ -29,17 +30,17 @@ func UploadFile(filename string, content []byte, options *UploadOptions) (*drive
 	}
 	parents := make([]string, 0)
 
-	if options.Parent != nil {
+	if options != nil && options.Parent != nil {
 
 		// На всякий випадок вказуємо в parent що це папка.
 		options.Parent.IsDir = true
 
 		// Шукаємо або створюємо папку.
-		entity, err := FindOrCreateFolder(options.Parent)
+		parentEntity, err := FindOrCreateFolder(options.Parent)
 		if err != nil {
 			return nil, err
 		}
-		parents = []string{entity.Id}
+		parents = []string{parentEntity.Id}
 	}
 
 	service, err := NewService()
@@ -47,16 +48,16 @@ func UploadFile(filename string, content []byte, options *UploadOptions) (*drive
 		return nil, err
 	}
 
+	return createFile(service, filename, content, parents)
+}
+
+func createFile(service *drive.Service, filename string, content []byte, parents []string) (*drive.File, error) {
 	file := &drive.File{
 		Name:    filename,
 		Parents: parents,
 	}
 
-	gOptions := make([]googleapi.MediaOption, 0)
-	if ct := getMimeTypeFromExtension(filename); ct != "" {
-		gOptions = append(gOptions, googleapi.ContentType(ct))
-	}
-
+	gOptions := buildMediaOptions(filename)
 	return service.Files.Create(file).Media(bytes.NewReader(content), gOptions...).Do()
 }
 

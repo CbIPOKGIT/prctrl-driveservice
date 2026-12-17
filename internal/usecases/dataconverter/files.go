@@ -7,6 +7,10 @@ import (
 )
 
 func DriveFileToInfo(file *drive.File) *driveservice.FileInfo {
+	if file == nil {
+		return nil
+	}
+
 	var parentID string
 
 	if len(file.Parents) > 0 {
