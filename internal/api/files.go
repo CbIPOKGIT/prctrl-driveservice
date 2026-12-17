@@ -77,7 +77,7 @@ func UploadFile(c *gin.Context) {
 		return
 	}
 
-	if request.Name == "" || len(request.Content) == 0 {
+	if (request.Name == "" && request.Fileid == "") || len(request.Content) == 0 {
 		c.JSON(400, gin.H{"error": "invalid request data"})
 		return
 	}
@@ -87,6 +87,7 @@ func UploadFile(c *gin.Context) {
 		c.JSON(400, gin.H{"error": err.Error()})
 		return
 	}
+	defer file.Close()
 
 	content, err := io.ReadAll(file)
 	if err != nil {
@@ -94,7 +95,9 @@ func UploadFile(c *gin.Context) {
 		return
 	}
 
-	options := &driveconnector.UploadOptions{}
+	options := &driveconnector.UploadOptions{
+		FileID: request.Fileid,
+	}
 	if request.ParentId != "" || request.ParentName != "" {
 		options.Parent = &entity.DriveEntityFileInfo{
 			Fileid: request.ParentId,
@@ -102,7 +105,7 @@ func UploadFile(c *gin.Context) {
 		}
 	}
 
-	if _, err = driveconnector.UploadFile(request.Name, content, options); err == nil {
+	if _, err = driveconnector.UpdateFile(request.Name, content, options); err == nil {
 		c.JSON(200, gin.H{"message": "File uploaded"})
 	} else {
 		c.JSON(500, gin.H{"error": err.Error()})

@@ -9,14 +9,22 @@ import (
 // Використовується для фільтрації файлів та папок при запитах до Google Drive,
 // або для збереження інформації про файл.
 type DriveEntityFileInfo struct {
-	Name       string `json:"name" form:"name"`
-	Fileid     string `json:"file-id" form:"file-id"`
-	IsDir      bool   `json:"is-dir" form:"is-dir"`
-	ParentName string `json:"parent-name" form:"parent-name"`
-	ParentId   string `json:"parent-id" form:"parent-id"`
-	Size       uint64 `json:"size" form:"size"`
-	Created    string `json:"created" form:"created"`
-	Modified   string `json:"modified" form:"modified"`
+	Name        string `json:"name" form:"name"`
+	Fileid      string `json:"file-id" form:"file-id"`
+	IsDir       bool   `json:"is-dir" form:"is-dir"`
+	ExcludeDirs bool   `json:"-" form:"-"`
+	ParentName  string `json:"parent-name" form:"parent-name"`
+	ParentId    string `json:"parent-id" form:"parent-id"`
+	Size        uint64 `json:"size" form:"size"`
+	Created     string `json:"created" form:"created"`
+	Modified    string `json:"modified" form:"modified"`
+}
+
+// EscapeDriveQueryValue екранує спецсимволи для рядкових літералів у Google Drive API v3 query.
+func EscapeDriveQueryValue(val string) string {
+	val = strings.ReplaceAll(val, `\`, `\\`)
+	val = strings.ReplaceAll(val, `'`, `\'`)
+	return val
 }
 
 // IsEmpty - перевіряє чи є фільтр порожнім.
@@ -35,21 +43,20 @@ func (f *DriveEntityFileInfo) ToQuery() string {
 	conditions := make([]string, 0, 6)
 
 	if f.Name != "" {
-		conditions = append(conditions, fmt.Sprintf(`name = %q`, f.Name))
-	}
-
-	if f.Fileid != "" {
-		// conditions = append(conditions, fmt.Sprintf(`appProperties has { key='Id' and value='%s' }`, f.Fileid))
-		conditions = append(conditions, fmt.Sprintf(`fileId = '%s'`, f.Fileid))
+		conditions = append(conditions, fmt.Sprintf("name = '%s'", EscapeDriveQueryValue(f.Name)))
 	}
 
 	if f.IsDir {
 		conditions = append(conditions, fmt.Sprintf("mimeType = '%s'", MIME_TYPE_FOLDER))
+	} else if f.ExcludeDirs {
+		conditions = append(conditions, fmt.Sprintf("mimeType != '%s'", MIME_TYPE_FOLDER))
 	}
 
 	if f.ParentId != "" {
-		conditions = append(conditions, fmt.Sprintf("'%s' in parents", f.ParentId))
+		conditions = append(conditions, fmt.Sprintf("'%s' in parents", EscapeDriveQueryValue(f.ParentId)))
 	}
+
+	conditions = append(conditions, "trashed = false")
 
 	return strings.Join(conditions, " and ")
 }
