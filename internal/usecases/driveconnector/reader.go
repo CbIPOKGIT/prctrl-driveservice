@@ -32,7 +32,7 @@ func FindEntities(filter *entity.DriveEntityFileInfo) ([]*drive.File, error) {
 	}
 
 	if filter.Fileid != "" {
-		if file, err := service.Files.Get(filter.Fileid).
+		if file, err := service.Files.Get(filter.Fileid).SupportsAllDrives(true).
 			Fields("id, name, size, mimeType, parents, createdTime, modifiedTime, trashed").
 			Do(); err == nil {
 			if file.Trashed {
