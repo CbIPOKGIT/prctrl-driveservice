@@ -28,7 +28,7 @@ func FindEntities(filter *entity.DriveEntityFileInfo) ([]*drive.File, error) {
 	}
 
 	if filter.Fileid != "" {
-		if file, err := service.Files.Get(filter.Fileid).Do(); err == nil {
+		if file, err := service.Files.Get(filter.Fileid).SupportsAllDrives(true).Do(); err == nil {
 			return []*drive.File{file}, nil
 		} else {
 			return nil, err
