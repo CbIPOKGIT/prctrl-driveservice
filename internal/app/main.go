@@ -31,6 +31,7 @@ func handleBreak() {
 
 func startHttpService() {
 	server := gin.New()
+	server.Use(gin.Recovery())
 
 	apiGroup := server.Group("/api")
 
