@@ -36,3 +36,41 @@ func DriveFilesToList(files []*drive.File) *driveservice.FilesInfo {
 
 	return &driveservice.FilesInfo{Files: list}
 }
+
+func DriveFileToEntity(file *drive.File) *entity.DriveEntityFileInfo {
+	if file == nil {
+		return nil
+	}
+
+	var parentID string
+	if len(file.Parents) > 0 {
+		parentID = file.Parents[0]
+	}
+
+	var size uint64
+	if file.Size > 0 {
+		size = uint64(file.Size)
+	}
+
+	return &entity.DriveEntityFileInfo{
+		Fileid:   file.Id,
+		Name:     file.Name,
+		Size:     size,
+		IsDir:    file.MimeType == entity.MIME_TYPE_FOLDER,
+		ParentId: parentID,
+		Created:  file.CreatedTime,
+		Modified: file.ModifiedTime,
+	}
+}
+
+func DriveFilesToEntityList(files []*drive.File) []*entity.DriveEntityFileInfo {
+	list := make([]*entity.DriveEntityFileInfo, 0, len(files))
+
+	for _, file := range files {
+		if item := DriveFileToEntity(file); item != nil {
+			list = append(list, item)
+		}
+	}
+
+	return list
+}

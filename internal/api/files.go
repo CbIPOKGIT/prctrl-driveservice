@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/CbIPOKGIT/prctrl-driveservice/internal/entity"
+	"github.com/CbIPOKGIT/prctrl-driveservice/internal/usecases/dataconverter"
 	"github.com/CbIPOKGIT/prctrl-driveservice/internal/usecases/driveconnector"
 	"github.com/gin-gonic/gin"
 )
@@ -131,4 +132,32 @@ func DeleteFile(c *gin.Context) {
 	}
 
 	c.JSON(200, gin.H{"message": "File deleted"})
+}
+
+func ListFilesInDirectory(c *gin.Context) {
+	filters := &entity.DriveEntityFileInfo{}
+	if err := c.ShouldBindQuery(filters); err != nil {
+		c.JSON(400, gin.H{"error": err.Error()})
+		return
+	}
+
+	if filters.IsEmptyIdent() {
+		c.JSON(400, gin.H{"error": entity.ERROR_FILTERS_ARE_EMPTY})
+		return
+	}
+
+	files, err := driveconnector.ListFilesInDirectory(filters)
+	if err != nil {
+		switch err.Error() {
+		case entity.ERROR_FILTERS_ARE_EMPTY, entity.ERROR_NOT_A_DIRECTORY:
+			c.JSON(400, gin.H{"error": err.Error()})
+		case entity.ERROR_DIR_NOT_FOUND, entity.ERROR_FILE_NOT_FOUND:
+			c.JSON(404, gin.H{"error": err.Error()})
+		default:
+			c.JSON(500, gin.H{"error": err.Error()})
+		}
+		return
+	}
+
+	c.JSON(200, dataconverter.DriveFilesToEntityList(files))
 }

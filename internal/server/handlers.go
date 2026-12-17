@@ -19,6 +19,20 @@ func (ds *DriveService) FilesList(ctx context.Context, req *driveservice.FileInf
 	}
 }
 
+// FilesListInDirectory - отримання списку вкладених файлів у директорії.
+//
+// Директорія шукається за id або name (опціонально з урахуванням parent_id / parent_name).
+// Повертаються лише прямі вкладені файли (без піддиректорій).
+func (ds *DriveService) FilesListInDirectory(ctx context.Context, req *driveservice.FileInfo) (*driveservice.FilesInfo, error) {
+	filter := dataconverter.InfoFromRequest(req)
+	files, err := driveconnector.ListFilesInDirectory(filter)
+	if err != nil {
+		return nil, err
+	}
+
+	return dataconverter.DriveFilesToList(files), nil
+}
+
 // Upload - завантаження файлу на g-диск.
 //
 // Обов'язкові поля - ім'я файлу (name) та його вміст (content).

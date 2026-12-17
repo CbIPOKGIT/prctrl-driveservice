@@ -35,6 +35,7 @@ func startHttpService() {
 
 	apiGroup := server.Group("/api")
 
+	apiGroup.GET("/list", api.ListFilesInDirectory)
 	apiGroup.GET("/file", api.LoadFile)
 	apiGroup.PUT("/file", api.UploadFile)
 	apiGroup.DELETE("/file", api.DeleteFile)
