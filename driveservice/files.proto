@@ -27,4 +27,5 @@ message UploadRequest {
     bytes               content = 2; // Вміст файлу
     optional FileInfo   parent  = 3; // Батьківська папка
     bool                share   = 4; // Розшарити для всих користувачів
+    string              id      = 5; // ID файлу (опціонально, для Update)
 }
