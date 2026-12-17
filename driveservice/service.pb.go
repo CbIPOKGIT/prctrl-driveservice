@@ -71,9 +71,11 @@ const file_driveservice_service_proto_rawDesc = "" +
 	"\n" +
 	"\x1adriveservice/service.proto\x1a\x18driveservice/files.proto\" \n" +
 	"\x0eSuccessMessage\x12\x0e\n" +
-	"\x02ok\x18\x01 \x01(\bR\x02ok2\xd1\x01\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok2\x82\x02\n" +
 	"\fDriveService\x12$\n" +
 	"\tFilesList\x12\t.FileInfo\x1a\n" +
+	".FilesInfo\"\x00\x12/\n" +
+	"\x14FilesListInDirectory\x12\t.FileInfo\x1a\n" +
 	".FilesInfo\"\x00\x12%\n" +
 	"\x06Upload\x12\x0e.UploadRequest\x1a\t.FileInfo\"\x00\x12%\n" +
 	"\x06Update\x12\x0e.UploadRequest\x1a\t.FileInfo\"\x00\x12%\n" +
@@ -102,17 +104,19 @@ var file_driveservice_service_proto_goTypes = []any{
 }
 var file_driveservice_service_proto_depIdxs = []int32{
 	1, // 0: DriveService.FilesList:input_type -> FileInfo
-	2, // 1: DriveService.Upload:input_type -> UploadRequest
-	2, // 2: DriveService.Update:input_type -> UploadRequest
-	1, // 3: DriveService.Download:input_type -> FileInfo
-	1, // 4: DriveService.Delete:input_type -> FileInfo
-	3, // 5: DriveService.FilesList:output_type -> FilesInfo
-	1, // 6: DriveService.Upload:output_type -> FileInfo
-	1, // 7: DriveService.Update:output_type -> FileInfo
-	4, // 8: DriveService.Download:output_type -> FileContent
-	0, // 9: DriveService.Delete:output_type -> SuccessMessage
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
+	1, // 1: DriveService.FilesListInDirectory:input_type -> FileInfo
+	2, // 2: DriveService.Upload:input_type -> UploadRequest
+	2, // 3: DriveService.Update:input_type -> UploadRequest
+	1, // 4: DriveService.Download:input_type -> FileInfo
+	1, // 5: DriveService.Delete:input_type -> FileInfo
+	3, // 6: DriveService.FilesList:output_type -> FilesInfo
+	3, // 7: DriveService.FilesListInDirectory:output_type -> FilesInfo
+	1, // 8: DriveService.Upload:output_type -> FileInfo
+	1, // 9: DriveService.Update:output_type -> FileInfo
+	4, // 10: DriveService.Download:output_type -> FileContent
+	0, // 11: DriveService.Delete:output_type -> SuccessMessage
+	6, // [6:12] is the sub-list for method output_type
+	0, // [0:6] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

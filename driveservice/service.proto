@@ -10,6 +10,7 @@ message SuccessMessage {
 
 service DriveService {
     rpc FilesList(FileInfo) returns (FilesInfo) {};
+    rpc FilesListInDirectory(FileInfo) returns (FilesInfo) {};
     rpc Upload(UploadRequest) returns (FileInfo) {};
     rpc Update(UploadRequest) returns (FileInfo) {};
     rpc Download(FileInfo) returns (FileContent) {};

@@ -19,11 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	DriveService_FilesList_FullMethodName = "/DriveService/FilesList"
-	DriveService_Upload_FullMethodName    = "/DriveService/Upload"
-	DriveService_Update_FullMethodName    = "/DriveService/Update"
-	DriveService_Download_FullMethodName  = "/DriveService/Download"
-	DriveService_Delete_FullMethodName    = "/DriveService/Delete"
+	DriveService_FilesList_FullMethodName            = "/DriveService/FilesList"
+	DriveService_FilesListInDirectory_FullMethodName = "/DriveService/FilesListInDirectory"
+	DriveService_Upload_FullMethodName               = "/DriveService/Upload"
+	DriveService_Update_FullMethodName               = "/DriveService/Update"
+	DriveService_Download_FullMethodName             = "/DriveService/Download"
+	DriveService_Delete_FullMethodName               = "/DriveService/Delete"
 )
 
 // DriveServiceClient is the client API for DriveService service.
@@ -31,6 +32,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type DriveServiceClient interface {
 	FilesList(ctx context.Context, in *FileInfo, opts ...grpc.CallOption) (*FilesInfo, error)
+	FilesListInDirectory(ctx context.Context, in *FileInfo, opts ...grpc.CallOption) (*FilesInfo, error)
 	Upload(ctx context.Context, in *UploadRequest, opts ...grpc.CallOption) (*FileInfo, error)
 	Update(ctx context.Context, in *UploadRequest, opts ...grpc.CallOption) (*FileInfo, error)
 	Download(ctx context.Context, in *FileInfo, opts ...grpc.CallOption) (*FileContent, error)
@@ -49,6 +51,16 @@ func (c *driveServiceClient) FilesList(ctx context.Context, in *FileInfo, opts .
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(FilesInfo)
 	err := c.cc.Invoke(ctx, DriveService_FilesList_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *driveServiceClient) FilesListInDirectory(ctx context.Context, in *FileInfo, opts ...grpc.CallOption) (*FilesInfo, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FilesInfo)
+	err := c.cc.Invoke(ctx, DriveService_FilesListInDirectory_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -100,6 +112,7 @@ func (c *driveServiceClient) Delete(ctx context.Context, in *FileInfo, opts ...g
 // for forward compatibility.
 type DriveServiceServer interface {
 	FilesList(context.Context, *FileInfo) (*FilesInfo, error)
+	FilesListInDirectory(context.Context, *FileInfo) (*FilesInfo, error)
 	Upload(context.Context, *UploadRequest) (*FileInfo, error)
 	Update(context.Context, *UploadRequest) (*FileInfo, error)
 	Download(context.Context, *FileInfo) (*FileContent, error)
@@ -116,6 +129,9 @@ type UnimplementedDriveServiceServer struct{}
 
 func (UnimplementedDriveServiceServer) FilesList(context.Context, *FileInfo) (*FilesInfo, error) {
 	return nil, status.Error(codes.Unimplemented, "method FilesList not implemented")
+}
+func (UnimplementedDriveServiceServer) FilesListInDirectory(context.Context, *FileInfo) (*FilesInfo, error) {
+	return nil, status.Error(codes.Unimplemented, "method FilesListInDirectory not implemented")
 }
 func (UnimplementedDriveServiceServer) Upload(context.Context, *UploadRequest) (*FileInfo, error) {
 	return nil, status.Error(codes.Unimplemented, "method Upload not implemented")
@@ -164,6 +180,24 @@ func _DriveService_FilesList_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(DriveServiceServer).FilesList(ctx, req.(*FileInfo))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DriveService_FilesListInDirectory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FileInfo)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DriveServiceServer).FilesListInDirectory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DriveService_FilesListInDirectory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DriveServiceServer).FilesListInDirectory(ctx, req.(*FileInfo))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -250,6 +284,10 @@ var DriveService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FilesList",
 			Handler:    _DriveService_FilesList_Handler,
+		},
+		{
+			MethodName: "FilesListInDirectory",
+			Handler:    _DriveService_FilesListInDirectory_Handler,
 		},
 		{
 			MethodName: "Upload",
